@@ -114,7 +114,7 @@ ON CONFLICT (tryout_id) DO UPDATE SET
     `);
     console.log('  Seed Paket 5');
 
-    /* Seed: Paket 6 (nonaktif sampai gambar ter-deploy) */
+    /* Seed: Paket 6 */
     await client.query(`
       INSERT INTO paket_tryout
         (tryout_id, nama_paket, deskripsi, jumlah_soal, waktu_menit,
@@ -122,7 +122,7 @@ ON CONFLICT (tryout_id) DO UPDATE SET
       VALUES
          (6, 'Try Out SKD Paket 6',
          'Simulasi SKD terbaru: TWK + TIU + TKP dengan variasi soal terkini.',
-         110, 100, 15000, 30000, '#E67E22', true, false)
+         110, 100, 15000, 30000, '#E67E22', true, true)
       ON CONFLICT (tryout_id) DO UPDATE SET
         harga = EXCLUDED.harga,
         harga_asli = EXCLUDED.harga_asli,
