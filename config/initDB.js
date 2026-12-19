@@ -132,6 +132,24 @@ ON CONFLICT (tryout_id) DO UPDATE SET
     `);
     console.log('  Seed Paket 6');
 
+    /* Seed: Paket 7 */
+    await client.query(`
+      INSERT INTO paket_tryout
+        (tryout_id, nama_paket, deskripsi, jumlah_soal, waktu_menit,
+         harga, harga_asli, stripe_color, is_baru, is_aktif)
+      VALUES
+         (7, 'Try Out SKD Paket 7',
+         'Simulasi SKD terbaru: TWK + TIU + TKP dengan variasi soal terkini.',
+         110, 100, 15000, 30000, '#16A085', true, true)
+      ON CONFLICT (tryout_id) DO UPDATE SET
+        harga = EXCLUDED.harga,
+        harga_asli = EXCLUDED.harga_asli,
+        deskripsi = EXCLUDED.deskripsi,
+        stripe_color = EXCLUDED.stripe_color,
+        is_aktif = EXCLUDED.is_aktif;
+    `);
+    console.log('  Seed Paket 7');
+
     /* TABEL 3: TRYOUT DIMILIKI USER */
     await client.query(`
       CREATE TABLE IF NOT EXISTS tryout_dibeli (
