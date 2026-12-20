@@ -8,7 +8,8 @@ const pool = require('./db');
 
   STATUS PENGISIAN:
     TWK (1-30)  = SUDAH TERISI, 30 soal HOTS sesuai KepmenPANRB No. 674/2026
-    TIU (31-55)= SUDAH TERISI, 25 soal penalaran verbal, silogisme/analitis, dan kuantitatif
+    TIU (31-55)= SUDAH TERISI, 25 soal penalaran verbal, silogisme/analitis, deret angka,
+                 perbandingan kuantitatif, kesamaan hasil, dan kecukupan data
     TIU (56-65)= SUDAH TERISI, 10 soal figural bergambar
     TKP (66-110)= SUDAH TERISI, 45 soal HOTS (6 aspek kisi-kisi karakteristik pribadi)
 
@@ -520,7 +521,19 @@ const soalData = [
   //           berpeluang benar.
   //           Sebaran bentuk: generalisasi (31), penjelasan sebab (32),
   //           perkiraan/tren (33), memperkuat argumen (34), memperlemah argumen (35).
-  //   36-55 = Silogisme, penalaran analitis, dan kuantitatif — SUDAH TERISI
+  //   36-40 = Silogisme (36-38) dan penalaran analitis (39-40) — SUDAH TERISI
+  //   41-44 = Kuantitatif: kesamaan hasil (41, 43) dan kecukupan data (42, 44)
+  //   45-48 = Deret angka bergambar (tabel), 49-51 = Perbandingan kuantitatif
+  //   52-55 = Kuantitatif: kesamaan hasil (52, 54) dan kecukupan data (53, 55)
+  //   Catatan model kuantitatif (revisi):
+  //     a. Kesamaan hasil  : lima opsi berisi pasangan pembagian "a ÷ b sama dengan
+  //        c ÷ d"; dipilih pasangan yang kedua hasilnya sama. Tepat satu opsi sama.
+  //        Pengecoh dibuat berselisih 0,5 / 1 / 1,5 / 2 agar menuntut hitungan teliti.
+  //     b. Kecukupan data  : tabel Tim A (diketahui) dan Tim B (p, q), satu pertanyaan
+  //        ya/tidak, dua pernyataan (1) dan (2), lima opsi baku kecukupan data A-E.
+  //        Kunci mengikuti tipe yang benar: A (1 saja), B (2 saja), C (keduanya),
+  //        D (masing-masing), E (keduanya tidak cukup).
+  //   Sebaran kunci TIU 31-65: tiap huruf 7 soal.
   // ════════════════════════════════════════════
 
   // ─── Soal 31 · Penalaran Induktif — Generalisasi ───
@@ -673,64 +686,64 @@ const soalData = [
     pembahasan: "Kunci: E.<br>Tim P berisi P dan R. Karena R harus bersama S, tim itu menjadi P, R, S. Sisa anggota Q, T, dan U otomatis menempati tim kedua, sehingga Q satu tim dengan T dan U. Syarat T tidak satu tim dengan R juga terpenuhi.<br><br>A, B, dan D salah karena P, R, dan S sudah menempati tim pertama bersama P.<br>C salah karena P berada di tim yang berlawanan dengan Q."
   },
 
-  // ─── Soal 41 · Berhitung — pecahan ───
+  // ─── Soal 41 · TIU numerik — Kesamaan hasil — pembagian barang ke kotak ───
   {
     id: 41, kategori: "TIU",
-    teks: "(3/4 + 1/2) : 0,25 = ...",
+    teks: "Sebuah gudang menyiapkan beberapa pilihan pembagian barang ke dalam sejumlah kotak. Kombinasi yang menghasilkan jumlah barang per kotak yang sama adalah ....",
     pilihan: [
-      { huruf: "A", teks: "2,5" },
-      { huruf: "B", teks: "4" },
-      { huruf: "C", teks: "5" },
-      { huruf: "D", teks: "6" },
-      { huruf: "E", teks: "7,5" }
-    ],
-    kunci: "C",
-    pembahasan: "Kunci: C.<br>Jumlahkan pecahan lebih dahulu: 3/4 + 1/2 = 5/4 = 1,25. Lalu 1,25 : 0,25 = 5.<br><br>A salah karena 0,25 diubah menjadi 0,5 sehingga hasilnya 2,5.<br>B muncul bila pembilang dianggap 1: 1 : 0,25 = 4.<br>D muncul bila 5/4 keliru ditulis 1,5.<br>E muncul bila 0,25 dianggap 1/6."
-  },
-
-  // ─── Soal 42 · Berhitung — persen ───
-  {
-    id: 42, kategori: "TIU",
-    teks: "35% × 480 + 25% × 160 = ...",
-    pilihan: [
-      { huruf: "A", teks: "188" },
-      { huruf: "B", teks: "208" },
-      { huruf: "C", teks: "218" },
-      { huruf: "D", teks: "288" },
-      { huruf: "E", teks: "168" }
-    ],
-    kunci: "B",
-    pembahasan: "Kunci: B.<br>35% × 480 = 168 dan 25% × 160 = 40, sehingga 168 + 40 = 208.<br><br>A salah karena 35% × 480 dihitung 148.<br>C salah karena 25% × 160 dihitung 50.<br>D muncul bila persentase dijumlahkan lebih dahulu dan hanya 480 yang dihitung: 60% × 480 = 288.<br>E muncul bila bagian kedua dilupakan."
-  },
-
-  // ─── Soal 43 · Berhitung — akar dan pangkat ───
-  {
-    id: 43, kategori: "TIU",
-    teks: "√1.764 + 3² × 4 = ...",
-    pilihan: [
-      { huruf: "A", teks: "204" },
-      { huruf: "B", teks: "54" },
-      { huruf: "C", teks: "70" },
-      { huruf: "D", teks: "78" },
-      { huruf: "E", teks: "51" }
-    ],
-    kunci: "D",
-    pembahasan: "Kunci: D.<br>√1.764 = 42 (karena 42² = 1.764) dan 3² × 4 = 9 × 4 = 36. Hasilnya 42 + 36 = 78.<br><br>A muncul bila penjumlahan dikerjakan lebih dahulu: (42 + 9) × 4.<br>B muncul bila pangkat diabaikan: 42 + 3 × 4 = 54.<br>C muncul bila akar dihitung 34.<br>E muncul bila 3² × 4 diabaikan: 42 + 9 = 51."
-  },
-
-  // ─── Soal 44 · Berhitung — pecahan bertingkat ───
-  {
-    id: 44, kategori: "TIU",
-    teks: "2/3 dari 5/8 dari 960 = ...",
-    pilihan: [
-      { huruf: "A", teks: "400" },
-      { huruf: "B", teks: "360" },
-      { huruf: "C", teks: "320" },
-      { huruf: "D", teks: "480" },
-      { huruf: "E", teks: "540" }
+      { huruf: "A", teks: "864 ÷ 24 sama dengan 1.260 ÷ 35" },
+      { huruf: "B", teks: "936 ÷ 36 sama dengan 700 ÷ 28" },
+      { huruf: "C", teks: "600 ÷ 12 sama dengan 1.030 ÷ 20" },
+      { huruf: "D", teks: "1.380 ÷ 30 sama dengan 1.100 ÷ 25" },
+      { huruf: "E", teks: "1.400 ÷ 40 sama dengan 1.704 ÷ 48" }
     ],
     kunci: "A",
-    pembahasan: "Kunci: A.<br>Hitung bertahap: 5/8 × 960 = 600, lalu 2/3 × 600 = 400.<br><br>B muncul bila 5/8 dibaca 3/8. C muncul bila 960 langsung dikali 1/3. D muncul bila 960 hanya dibagi dua. E muncul bila urutan pengerjaan dibalik dan pembulatan dilakukan di tengah."
+    pembahasan: "Kunci: A.<br>Hitung hasil tiap pasangan pembagian, lalu bandingkan. Pasangan yang sama hanya ada satu.<br>A: 864 ÷ 24 = 36 dan 1.260 ÷ 35 = 36 → sama.<br>B: 936 ÷ 36 = 26 sedangkan 700 ÷ 28 = 25 (beda 1).<br>C: 600 ÷ 12 = 50 sedangkan 1.030 ÷ 20 = 51,5 (beda 1,5).<br>D: 1.380 ÷ 30 = 46 sedangkan 1.100 ÷ 25 = 44 (beda 2).<br>E: 1.400 ÷ 40 = 35 sedangkan 1.704 ÷ 48 = 35,5 (beda 0,5)."
+  },
+
+  // ─── Soal 42 · TIU numerik — Kecukupan data — kapasitas tim menyortir paket ───
+  {
+    id: 42, kategori: "TIU",
+    teks: "Tim A dan Tim B ditugaskan menyortir paket. Data kapasitas kedua tim tercatat pada tabel berikut.<br><br><table style='border-collapse:collapse;margin:12px auto;'><thead><tr><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Tim</th><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Jumlah pekerja</th><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Paket per hari</th></tr></thead><tbody><tr><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>A</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>4</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>480</td></tr><tr><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>B</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>p</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>q</td></tr></tbody></table><br><br>Setiap pekerja pada kedua tim bekerja dengan kecepatan yang sama.<br><br>Apakah Tim B dapat menyortir sekurang-kurangnya 1.200 paket per hari?<br><br>(1) Jumlah pekerja Tim B lebih banyak daripada jumlah pekerja Tim A.<br>(2) Jumlah pekerja Tim B 11 orang.<br><br>Berdasarkan informasi tersebut, pernyataan yang paling tepat adalah ....",
+    pilihan: [
+      { huruf: "A", teks: "Pernyataan (1) saja cukup untuk menjawab pertanyaan, tetapi pernyataan (2) saja tidak cukup." },
+      { huruf: "B", teks: "Pernyataan (2) saja cukup untuk menjawab pertanyaan, tetapi pernyataan (1) saja tidak cukup." },
+      { huruf: "C", teks: "Pernyataan (1) dan (2) bersama-sama cukup untuk menjawab pertanyaan, tetapi masing-masing saja tidak cukup." },
+      { huruf: "D", teks: "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup." },
+      { huruf: "E", teks: "Pernyataan (1) dan (2) bersama-sama tidak cukup untuk menjawab pertanyaan." }
+    ],
+    kunci: "B",
+    pembahasan: "Kunci: B.<br>Laju tiap pekerja = 480 : 4 = 120 paket per hari, dan kemampuannya sama, sehingga banyak paket Tim B = 120 × p. Untuk mencapai 1.200 paket dibutuhkan sekurang-kurangnya 10 pekerja.<br>Pernyataan (1) saja: p paling sedikit 5. Jika p = 5, Tim B hanya 600 paket (belum mencapai 1.200); jika p = 12, Tim B 1.440 paket (mencapai). Jawabannya bisa ya atau tidak, jadi belum cukup.<br>Pernyataan (2) saja: p = 11, sehingga Tim B 11 × 120 = 1.320 paket, pasti mencapai 1.200. Cukup.<br>Jadi pernyataan (2) saja cukup, pernyataan (1) saja tidak cukup → B.<br>A dan D salah karena (1) saja belum menjawab. C salah karena (2) sudah cukup tanpa (1). E salah karena (2) saja sudah cukup."
+  },
+
+  // ─── Soal 43 · TIU numerik — Kesamaan hasil — pembagian buku ke kardus ───
+  {
+    id: 43, kategori: "TIU",
+    teks: "Panitia kegiatan menyiapkan beberapa pilihan pembagian buku ke dalam sejumlah kardus. Kombinasi yang menghasilkan jumlah buku per kardus yang sama adalah ....",
+    pilihan: [
+      { huruf: "A", teks: "1.248 ÷ 48 sama dengan 765 ÷ 30" },
+      { huruf: "B", teks: "1.232 ÷ 28 sama dengan 1.584 ÷ 36" },
+      { huruf: "C", teks: "740 ÷ 20 sama dengan 975 ÷ 25" },
+      { huruf: "D", teks: "1.008 ÷ 21 sama dengan 1.715 ÷ 35" },
+      { huruf: "E", teks: "684 ÷ 12 sama dengan 1.404 ÷ 24" }
+    ],
+    kunci: "B",
+    pembahasan: "Kunci: B.<br>Hitung hasil tiap pasangan pembagian, lalu bandingkan. Pasangan yang sama hanya ada satu.<br>B: 1.232 ÷ 28 = 44 dan 1.584 ÷ 36 = 44 → sama.<br>A: 1.248 ÷ 48 = 26 sedangkan 765 ÷ 30 = 25,5 (beda 0,5).<br>C: 740 ÷ 20 = 37 sedangkan 975 ÷ 25 = 39 (beda 2).<br>D: 1.008 ÷ 21 = 48 sedangkan 1.715 ÷ 35 = 49 (beda 1).<br>E: 684 ÷ 12 = 57 sedangkan 1.404 ÷ 24 = 58,5 (beda 1,5)."
+  },
+
+  // ─── Soal 44 · TIU numerik — Kecukupan data — kapasitas tim mengemas produk ───
+  {
+    id: 44, kategori: "TIU",
+    teks: "Tim A dan Tim B ditugaskan mengemas produk. Data kapasitas kedua tim tercatat pada tabel berikut.<br><br><table style='border-collapse:collapse;margin:12px auto;'><thead><tr><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Tim</th><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Jumlah pekerja</th><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Produk per hari</th></tr></thead><tbody><tr><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>A</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>5</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>600</td></tr><tr><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>B</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>p</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>q</td></tr></tbody></table><br><br>Apakah Tim B dapat mengemas sekurang-kurangnya 1.000 produk per hari?<br><br>(1) Semua pekerja pada kedua tim memiliki kemampuan yang sama.<br>(2) Jumlah pekerja Tim A dan Tim B seluruhnya 14 orang.<br><br>Berdasarkan informasi tersebut, pernyataan yang paling tepat adalah ....",
+    pilihan: [
+      { huruf: "A", teks: "Pernyataan (1) saja cukup untuk menjawab pertanyaan, tetapi pernyataan (2) saja tidak cukup." },
+      { huruf: "B", teks: "Pernyataan (2) saja cukup untuk menjawab pertanyaan, tetapi pernyataan (1) saja tidak cukup." },
+      { huruf: "C", teks: "Pernyataan (1) dan (2) bersama-sama cukup untuk menjawab pertanyaan, tetapi masing-masing saja tidak cukup." },
+      { huruf: "D", teks: "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup." },
+      { huruf: "E", teks: "Pernyataan (1) dan (2) bersama-sama tidak cukup untuk menjawab pertanyaan." }
+    ],
+    kunci: "C",
+    pembahasan: "Kunci: C.<br>Dari Tim A: 600 : 5 = 120 produk per pekerja per hari. Untuk mencapai 1.000 produk dibutuhkan sekurang-kurangnya 9 pekerja (9 × 120 = 1.080), sedangkan 8 pekerja hanya menghasilkan 960.<br>Pernyataan (1) saja: menyatakan kemampuan semua pekerja sama, tetapi jumlah pekerja Tim B (p) belum diketahui. p = 8 memberi 960 (tidak), p = 9 memberi 1.080 (ya). Belum cukup.<br>Pernyataan (2) saja: p = 14 − 5 = 9. Namun tanpa syarat kemampuan sama, banyak produk Tim B (q) tidak dapat dihitung dari data Tim A. Belum cukup.<br>Dengan (1) dan (2): p = 9 dan q = 120 × 9 = 1.080, pasti mencapai 1.000 → C.<br>A, B, dan D salah karena pernyataan (1) saja maupun (2) saja belum cukup. E salah karena (1) dan (2) bersama-sama sudah cukup."
   },
 
   // ─── Soal 45 · Deret angka — tabel 2 kolom ───
@@ -838,64 +851,64 @@ const soalData = [
     pembahasan: "Kunci: E.<br>Nilai P dan Q bergantung pada x dan y. Jika x > y, misalnya x = 4 dan y = 2, maka P > Q. Jika x < y, misalnya x = 2 dan y = 4, maka P < Q. Jika x = y, maka P = Q. Karena ketiga kemungkinan terpenuhi, hubungannya tidak dapat ditentukan.<br><br>A, B, dan C hanya benar untuk satu kasus tertentu, sehingga tidak dapat dipertahankan sebagai simpulan umum. D tidak pernah berlaku untuk bilangan positif."
   },
 
-  // ─── Soal 52 · Soal cerita — pekerjaan ───
+  // ─── Soal 52 · TIU numerik — Kesamaan hasil — pembagian bibit ke kecamatan ───
   {
     id: 52, kategori: "TIU",
-    teks: "Sebuah pekerjaan direncanakan selesai oleh 8 pekerja dalam 15 hari. Setelah bekerja 6 hari, 2 pekerja dipindahkan ke pekerjaan lain.<br><br>Jika kemampuan setiap pekerja sama, pekerjaan itu akan selesai dalam ... hari lagi.",
+    teks: "Dinas pertanian menyiapkan beberapa pilihan pembagian bibit ke sejumlah kecamatan. Kombinasi yang menghasilkan jumlah bibit per kecamatan yang sama adalah ....",
     pilihan: [
-      { huruf: "A", teks: "10" },
-      { huruf: "B", teks: "12" },
-      { huruf: "C", teks: "14" },
-      { huruf: "D", teks: "15" },
-      { huruf: "E", teks: "18" }
-    ],
-    kunci: "B",
-    pembahasan: "Kunci: B.<br>Total pekerjaan = 8 × 15 = 120 orang-hari. Selama 6 hari terselesaikan 8 × 6 = 48 orang-hari, sisa 72 orang-hari. Dengan 6 pekerja, waktu yang dibutuhkan 72 : 6 = 12 hari.<br><br>A muncul bila sisa pekerjaan dihitung 60 orang-hari. C muncul bila sisa pekerjaan dibagi 8 pekerja. D muncul bila sisa hari dihitung dari 15 − 1. E muncul bila sisa pekerjaan dibagi 4 pekerja."
-  },
-
-  // ─── Soal 53 · Soal cerita — jarak ───
-  {
-    id: 53, kategori: "TIU",
-    teks: "Sebuah bus berangkat pukul 07.15 dan tiba pukul 10.45. Selama perjalanan bus berhenti satu kali selama 30 menit. Jika kecepatan rata-rata bus 60 km/jam, jarak yang ditempuh bus adalah ...",
-    pilihan: [
-      { huruf: "A", teks: "150 km" },
-      { huruf: "B", teks: "165 km" },
-      { huruf: "C", teks: "180 km" },
-      { huruf: "D", teks: "195 km" },
-      { huruf: "E", teks: "210 km" }
-    ],
-    kunci: "C",
-    pembahasan: "Kunci: C.<br>Waktu dari 07.15 sampai 10.45 adalah 3,5 jam. Waktu tempuh bersih 3,5 − 0,5 = 3 jam, sehingga jarak = 60 × 3 = 180 km.<br><br>A muncul bila istirahat dianggap 1 jam. B muncul bila istirahat dianggap 45 menit. D muncul bila istirahat dianggap 15 menit. E muncul bila waktu istirahat tidak dikurangkan (60 × 3,5 = 210 km)."
-  },
-
-  // ─── Soal 54 · Soal cerita — sistem persamaan ───
-  {
-    id: 54, kategori: "TIU",
-    teks: "Harga 3 buku dan 2 pulpen adalah Rp66.000,00. Harga 2 buku dan 3 pulpen adalah Rp59.000,00.<br><br>Harga 1 buku dan 1 pulpen adalah ...",
-    pilihan: [
-      { huruf: "A", teks: "Rp22.000,00" },
-      { huruf: "B", teks: "Rp24.000,00" },
-      { huruf: "C", teks: "Rp26.000,00" },
-      { huruf: "D", teks: "Rp25.000,00" },
-      { huruf: "E", teks: "Rp28.000,00" }
+      { huruf: "A", teks: "848 ÷ 16 sama dengan 654 ÷ 12" },
+      { huruf: "B", teks: "812 ÷ 28 sama dengan 1.200 ÷ 40" },
+      { huruf: "C", teks: "1.440 ÷ 36 sama dengan 729 ÷ 18" },
+      { huruf: "D", teks: "840 ÷ 30 sama dengan 896 ÷ 32" },
+      { huruf: "E", teks: "1.500 ÷ 50 sama dengan 980 ÷ 35" }
     ],
     kunci: "D",
-    pembahasan: "Kunci: D.<br>Jumlahkan kedua persamaan: (3b + 2p) + (2b + 3p) = 66.000 + 59.000, sehingga 5b + 5p = 125.000 dan b + p = 25.000. Jadi satu buku dan satu pulpen berharga Rp25.000,00 (harga bukunya Rp16.000,00 dan pulpen Rp9.000,00).<br><br>A dan C muncul bila kedua persamaan dikurangkan lalu hasilnya dibagi keliru. B muncul bila selisih harga dianggap nol. E muncul bila selisih Rp7.000,00 ditambahkan pada Rp25.000,00."
+    pembahasan: "Kunci: D.<br>Hitung hasil tiap pasangan pembagian, lalu bandingkan. Pasangan yang sama hanya ada satu.<br>D: 840 ÷ 30 = 28 dan 896 ÷ 32 = 28 → sama.<br>A: 848 ÷ 16 = 53 sedangkan 654 ÷ 12 = 54,5 (beda 1,5).<br>B: 812 ÷ 28 = 29 sedangkan 1.200 ÷ 40 = 30 (beda 1).<br>C: 1.440 ÷ 36 = 40 sedangkan 729 ÷ 18 = 40,5 (beda 0,5).<br>E: 1.500 ÷ 50 = 30 sedangkan 980 ÷ 35 = 28 (beda 2)."
   },
 
-  // ─── Soal 55 · Soal cerita — rata-rata ───
+  // ─── Soal 53 · TIU numerik — Kecukupan data — kapasitas tim memeriksa berkas ───
+  {
+    id: 53, kategori: "TIU",
+    teks: "Tim A dan Tim B ditugaskan memeriksa berkas. Data kapasitas kedua tim tercatat pada tabel berikut.<br><br><table style='border-collapse:collapse;margin:12px auto;'><thead><tr><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Tim</th><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Jumlah pekerja</th><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Berkas per hari</th></tr></thead><tbody><tr><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>A</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>6</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>540</td></tr><tr><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>B</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>p</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>q</td></tr></tbody></table><br><br>Setiap pekerja pada kedua tim bekerja dengan kecepatan yang sama.<br><br>Apakah Tim B dapat memeriksa sekurang-kurangnya 720 berkas per hari?<br><br>(1) Jumlah pekerja Tim B 7 orang.<br>(2) Jumlah pekerja Tim B 3 orang lebih banyak daripada Tim A.<br><br>Berdasarkan informasi tersebut, pernyataan yang paling tepat adalah ....",
+    pilihan: [
+      { huruf: "A", teks: "Pernyataan (1) saja cukup untuk menjawab pertanyaan, tetapi pernyataan (2) saja tidak cukup." },
+      { huruf: "B", teks: "Pernyataan (2) saja cukup untuk menjawab pertanyaan, tetapi pernyataan (1) saja tidak cukup." },
+      { huruf: "C", teks: "Pernyataan (1) dan (2) bersama-sama cukup untuk menjawab pertanyaan, tetapi masing-masing saja tidak cukup." },
+      { huruf: "D", teks: "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup." },
+      { huruf: "E", teks: "Pernyataan (1) dan (2) bersama-sama tidak cukup untuk menjawab pertanyaan." }
+    ],
+    kunci: "D",
+    pembahasan: "Kunci: D.<br>Laju tiap pekerja = 540 : 6 = 90 berkas per hari, dan kemampuannya sama, sehingga banyak berkas Tim B = 90 × p. Target 720 berkas baru tercapai mulai 8 pekerja.<br>Pernyataan (1) saja: p = 7, sehingga Tim B 630 berkas. Jawabannya tidak mencapai 720, tetapi jawaban itu pasti. Pernyataan yang menghasilkan jawaban pasti (ya maupun tidak) tetap cukup untuk menjawab.<br>Pernyataan (2) saja: p = 6 + 3 = 9, sehingga Tim B 810 berkas, pasti mencapai 720. Cukup.<br>Karena pernyataan (1) saja cukup dan pernyataan (2) saja cukup → D.<br>A, B, dan C salah karena masing-masing pernyataan sebenarnya sudah cukup sehingga tidak perlu digabungkan. E salah karena kedua pernyataan justru cukup."
+  },
+
+  // ─── Soal 54 · TIU numerik — Kesamaan hasil — pembagian lembaran cetak ke buku ───
+  {
+    id: 54, kategori: "TIU",
+    teks: "Sebuah percetakan menyiapkan beberapa pilihan pembagian lembaran cetak ke dalam sejumlah buku tulis. Kombinasi yang menghasilkan jumlah lembar per buku yang sama adalah ....",
+    pilihan: [
+      { huruf: "A", teks: "1.120 ÷ 32 sama dengan 1.022 ÷ 28" },
+      { huruf: "B", teks: "960 ÷ 24 sama dengan 820 ÷ 20" },
+      { huruf: "C", teks: "1.140 ÷ 30 sama dengan 693 ÷ 18" },
+      { huruf: "D", teks: "728 ÷ 14 sama dengan 832 ÷ 16" },
+      { huruf: "E", teks: "1.548 ÷ 36 sama dengan 1.025 ÷ 25" }
+    ],
+    kunci: "D",
+    pembahasan: "Kunci: D.<br>Hitung hasil tiap pasangan pembagian, lalu bandingkan. Pasangan yang sama hanya ada satu.<br>D: 728 ÷ 14 = 52 dan 832 ÷ 16 = 52 → sama.<br>A: 1.120 ÷ 32 = 35 sedangkan 1.022 ÷ 28 = 36,5 (beda 1,5).<br>B: 960 ÷ 24 = 40 sedangkan 820 ÷ 20 = 41 (beda 1).<br>C: 1.140 ÷ 30 = 38 sedangkan 693 ÷ 18 = 38,5 (beda 0,5).<br>E: 1.548 ÷ 36 = 43 sedangkan 1.025 ÷ 25 = 41 (beda 2)."
+  },
+
+  // ─── Soal 55 · TIU numerik — Kecukupan data — kapasitas tim mencetak kaus ───
   {
     id: 55, kategori: "TIU",
-    teks: "Rata-rata nilai 20 siswa adalah 72. Setelah 4 siswa baru mengikuti tes yang sama, rata-rata seluruh siswa menjadi 73.<br><br>Rata-rata nilai keempat siswa baru tersebut adalah ...",
+    teks: "Tim A dan Tim B ditugaskan mencetak kaus. Data kapasitas kedua tim tercatat pada tabel berikut.<br><br><table style='border-collapse:collapse;margin:12px auto;'><thead><tr><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Tim</th><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Jumlah pekerja</th><th style='border:2px solid #333;padding:10px 18px;text-align:center;background:#f0f0f0;'>Kaus per hari</th></tr></thead><tbody><tr><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>A</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>5</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>400</td></tr><tr><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>B</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>p</td><td style='border:2px solid #333;padding:10px 18px;text-align:center;'>q</td></tr></tbody></table><br><br>Setiap pekerja pada kedua tim bekerja dengan kecepatan yang sama.<br><br>Apakah Tim B dapat mencetak sekurang-kurangnya 900 kaus per hari?<br><br>(1) Jumlah pekerja Tim B paling sedikit 11 orang.<br>(2) Jumlah pekerja Tim B paling banyak 13 orang.<br><br>Berdasarkan informasi tersebut, pernyataan yang paling tepat adalah ....",
     pilihan: [
-      { huruf: "A", teks: "78" },
-      { huruf: "B", teks: "76" },
-      { huruf: "C", teks: "75" },
-      { huruf: "D", teks: "80" },
-      { huruf: "E", teks: "74" }
+      { huruf: "A", teks: "Pernyataan (1) saja cukup untuk menjawab pertanyaan, tetapi pernyataan (2) saja tidak cukup." },
+      { huruf: "B", teks: "Pernyataan (2) saja cukup untuk menjawab pertanyaan, tetapi pernyataan (1) saja tidak cukup." },
+      { huruf: "C", teks: "Pernyataan (1) dan (2) bersama-sama cukup untuk menjawab pertanyaan, tetapi masing-masing saja tidak cukup." },
+      { huruf: "D", teks: "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup." },
+      { huruf: "E", teks: "Pernyataan (1) dan (2) bersama-sama tidak cukup untuk menjawab pertanyaan." }
     ],
-    kunci: "A",
-    pembahasan: "Kunci: A.<br>Jumlah nilai mula-mula 20 × 72 = 1.440. Setelah ada 4 siswa, jumlah nilai 24 × 73 = 1.752. Selisihnya 312, sehingga rata-rata 4 siswa baru = 312 : 4 = 78.<br><br>B dan C muncul bila kenaikan rata-rata 1 poin langsung ditambahkan pada angka 73 tanpa memperhitungkan jumlah siswa. D muncul bila selisih dihitung 320. E muncul bila 4 siswa dianggap menyerap seluruh kenaikan rata-rata."
+    kunci: "E",
+    pembahasan: "Kunci: E.<br>Laju tiap pekerja = 400 : 5 = 80 kaus per hari, dan kemampuannya sama, sehingga banyak kaus Tim B = 80 × p. Target 900 kaus baru tercapai mulai 12 pekerja (11 pekerja hanya 880).<br>Pernyataan (1) saja: p paling sedikit 11. Jika p = 11, Tim B 880 kaus (belum mencapai 900); jika p = 12, Tim B 960 kaus (mencapai). Belum cukup.<br>Pernyataan (2) saja: p paling banyak 13. Jika p = 10, Tim B 800 kaus (belum mencapai); jika p = 13, Tim B 1.040 kaus (mencapai). Belum cukup.<br>Dengan (1) dan (2): jumlah pekerja 11 sampai 13 orang, sehingga Tim B bisa 880 (belum), 960 (mencapai), atau 1.040 kaus (mencapai). Jawabannya masih belum tentu → E.<br>A, B, C, dan D salah karena pernyataan (1) dan (2), baik sendiri maupun bersama-sama, belum menetapkan apakah Tim B mencapai 900 kaus."
   },
 
   // ════════════════════════════════════════════
