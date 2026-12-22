@@ -150,13 +150,13 @@ ON CONFLICT (tryout_id) DO UPDATE SET
     `);
     console.log('  Seed Paket 7');
 
-    /* Seed: Paket 8 — Tes Posisi Awal SKD (gratis, 45 soal diagnostik) */
+    /* Seed: Paket 8 — Tes Kemampuanmu Gratis (gratis, 45 soal diagnostik) */
     await client.query(`
       INSERT INTO paket_tryout
         (tryout_id, nama_paket, deskripsi, jumlah_soal, waktu_menit,
          harga, harga_asli, stripe_color, is_baru, is_aktif)
       VALUES
-         (8, 'Tes Posisi Awal SKD',
+         (8, 'Tes Kemampuanmu Gratis',
          'Diagnostik 45 soal (TWK, TIU, TKP) untuk memetakan posisi dan titik lemah sebelum belajar.',
          45, 40, 0, 0, '#0EA5E9', true, true)
       ON CONFLICT (tryout_id) DO UPDATE SET

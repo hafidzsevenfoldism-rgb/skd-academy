@@ -3,7 +3,7 @@ const pool = require('./db');
 
 /*
   ══════════════════════════════════════════════════════════
-  BARIS PAKET 8 — "Tes Posisi Awal SKD" (gratis)
+  BARIS PAKET 8 — "Tes Kemampuanmu Gratis" (gratis, nama publik paket diagnostik)
   ══════════════════════════════════════════════════════════
 
   Menambahkan / memperbarui baris paket_tryout untuk tryout_id = 8:
@@ -26,7 +26,7 @@ async function seedPaket8() {
         (tryout_id, nama_paket, deskripsi, jumlah_soal, waktu_menit,
          harga, harga_asli, stripe_color, is_baru, is_aktif)
       VALUES
-         (8, 'Tes Posisi Awal SKD',
+         (8, 'Tes Kemampuanmu Gratis',
          'Diagnostik 45 soal (TWK, TIU, TKP) untuk memetakan posisi dan titik lemah sebelum belajar.',
          45, 40, 0, 0, '#0EA5E9', true, true)
       ON CONFLICT (tryout_id) DO UPDATE SET

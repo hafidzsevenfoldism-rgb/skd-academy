@@ -1,11 +1,11 @@
-# Paket 0 — "Tes Posisi Awal"
+# Paket 0 — "Tes Kemampuanmu Gratis"
 ### Rancangan produk: taksonomi topik, alokasi soal, dan bentuk laporan
 
 Dokumen rancangan. Semua angka di sini adalah usulan kerja, bukan keputusan final.
 
 **Status pengerjaan.** `config/seed-soal-paket8.js` **lengkap 45/45 (tryout_id 8)** dan lolos `verify_seed.js` tanpa masalah: TWK 1–12, TIU 13–27 (silogisme 4, deret 3, kesamaan hasil 2, kecukupan data 2, penalaran induktif 2, figural 2), TKP 28–45 (6 aspek × 3). Gambar: 6 tabel deret (17–19) + 4 panel figural (26–27). Audit `audit_tkp.js` dan `audit_tiu_numerik.js` bersih. **Mesin laporan "Peta Titik Tajam" sudah dibuat** (`services/taksonomi.js` + `services/laporan.js` + `GET /api/tryout/laporan/:tryout_id` + halaman `frontend/laporan.html`). Laporan berisi: posisi (jarak ke ambang per subtes, berlabel estimasi), peta titik tajam per topik dengan status Temuan/Indikasi/Kecenderungan, profil kecepatan, tiga titik prioritas beserta langkah kecil, dan rencana 14 hari. Kolom `soal.topik` ditambahkan lewat `config/migrasi_add_topik.js`; `sisa_waktu` sekarang ikut tersimpan per jawaban supaya kecepatan bisa dihitung.
 
-**Belum di-seed ke database**: paket baru butuh baris `paket_tryout` untuk tryout_id 8 lebih dulu, lalu `config/migrasi_add_topik.js`, baru `config/seed-soal-paket8.js` (seed bersifat destruktif — perlu izin pemilik).
+**Sudah tayang (22 Des 2026)**: baris `paket_tryout` tryout_id 8, kolom `soal.topik`, dan 45 soal sudah masuk database; kode ter-push ke GitHub (commit 940d3de) dan GitHub Pages sudah menayangkan `frontend/laporan.*` di `skd-academy.my.id`. API live mengembalikan paket 8 (45 soal, Rp0) dan endpoint `/api/tryout/laporan/8` hidup.
 
 ---
 
@@ -16,7 +16,7 @@ Dokumen rancangan. Semua angka di sini adalah usulan kerja, bukan keputusan fina
 | Segmen | Calon peserta seleksi yang butuh tahu posisi dan kemampuannya |
 | Bentuk rilis v1 | 45 soal, satu sesi, ±40 menit |
 | Bentuk final (v2) | Dua tahap: skrining 20 soal → konfirmasi 25 soal pada topik terlemah |
-| Nama publik | **Tes Posisi Awal** (jangan "Paket 0" — terdengar versi murahan) |
+| Nama publik | **Tes Kemampuanmu Gratis** (jangan "Paket 0" — terdengar versi murahan) |
 | Nama internal | tryout_id 8 (lihat §8: jangan pakai 0) |
 | Sumber TWK & TKP | Model dari Try Out Paket 5 |
 | Sumber TIU | Model dari Try Out Paket 7 (penalaran induktif, silogisme, analitis, kesamaan hasil, kecukupan data, deret, perbandingan kuantitatif, figural) |
@@ -178,13 +178,13 @@ Bagian 5 — Rencana 14 hari + ukur ulang
 
 Ditemukan saat memeriksa repo; status tiap butir diperbarui ketika dibereskan:
 
-1. **`tryout_id` tidak boleh 0.** `routes/tryout.js` memvalidasi `if (!tryout_id || !nama_paket)` — angka 0 bersifat *falsy*, jadi paket 0 akan ditolak API. Pakai **tryout_id 8** dan nama publik "Tes Posisi Awal".
+1. **`tryout_id` tidak boleh 0.** `routes/tryout.js` memvalidasi `if (!tryout_id || !nama_paket)` — angka 0 bersifat *falsy*, jadi paket 0 akan ditolak API. Pakai **tryout_id 8** dan nama publik "Tes Kemampuanmu Gratis".
 2. **Ambang kelulusan.** Sebelumnya di-hardcode (`frontend/soal1.js`, `home.js`) dengan TKP ≥ 156 tanpa label. Sudah dipindah ke konstanta `PG_TWK = 65`, `PG_TIU = 80`, `PG_TKP = 166` di kedua berkas, mengacu KepmenPANRB No. 674 Tahun 2026 (siklus CPNS 2026). Angka ini tetap perlu diverifikasi ke dokumen resmi di menpan.go.id sebelum dijadikan dasar laporan posisi.
 3. **Kolom `soal.topik` — sudah ditambahkan.** Migrasi `config/migrasi_add_topik.js`; seed Paket 8 sekarang menulis `topik` per soal. Nama topik bersumber dari `services/taksonomi.js` (satu-satunya daftar yang sah). Paket 2–7 belum punya topik → lapangannya menampilkan catatan bahwa laporan per topik belum tersedia, bukan angka kosong.
 4. **Alur paket gratis — sudah disesuaikan.** `home.js`: kartu harga 0 kini hanya menampilkan "Gratis" tanpa harga coret/badge diskon; tombol "Klaim Gratis" memang memanggil `apiBeli` (`POST /api/tryout/beli`), bukan Midtrans. `soal1.js`: durasi diambil dari `waktu_menit` paket lewat `apiGetPaket()` (`api.js`) sehingga Paket 8 berjalan 40 menit, dan `durasi_detik` dihitung dari `totalDetik` — untuk paket 2–7 hasilnya tetap 6000 detik.
 5. **Figural butuh gambar.** 2 soal figural wajib punya aset gambar di `frontend/gambarsoal/`. Kalau gambar belum siap, alternatifnya TIU v1 non-figural — tapi perkiraan posisinya jadi bias, jadi harus diberi label.
 6. **Voucher global `suksesskd`** memberi akses gratis ke semua paket berbayar. Ini kebocoran pendapatan yang harus ditutup sebelum produk gratis dilepas, kalau tidak kode itu akan dipakai untuk membocorkan katalog.
-7. **Baris `paket_tryout` untuk tryout_id 8 — siap.** `config/seed-paket8-paket.js` (upsert: "Tes Posisi Awal SKD", 45 soal, 40 menit, harga 0, aktif) dan blok yang sama di `config/initDB.js`. Wajib dijalankan sebelum `seed-soal-paket8.js`. Database tidak terjangkau dari mesin ini (ENETUNREACH), jadi belum dijalankan.
+7. **Baris `paket_tryout` untuk tryout_id 8 — siap.** `config/seed-paket8-paket.js` (upsert: "Tes Kemampuanmu Gratis", 45 soal, 40 menit, harga 0, aktif) dan blok yang sama di `config/initDB.js`. Wajib dijalankan sebelum `seed-soal-paket8.js`. Database tidak terjangkau dari mesin ini (ENETUNREACH), jadi belum dijalankan.
 8. **Halaman hasil diagnostik — sudah diskalakan.** `hitungSkorDetail()` (`soal1.js`) kini mengonversi tiap subtes ke skala resmi — TWK 150, TIU 175, TKP 225 — dari jumlah soal paket (untuk paket 2–7, 30/35/45, angkanya identik dengan perilaku lama). Paket yang komposisinya bukan 30/35/45 ditandai `paketPenuh: false`: judul menjadi "ESTIMASI LOLOS/BELUM LOLOS AMBANG SKD" dan muncul catatan bahwa skor adalah estimasi posisi. `home.js` (`lihatNilai`) memakai aturan yang sama berdasarkan `tryouts[].soal`. Diuji dengan `~/skd-work/paket0/uji_skor.js`: 6 kasus (paket 110 & 45) lulus semua.
 
 ---

@@ -74,6 +74,13 @@ async function muatSemuaData() {
             comingSoon: !p.is_aktif
           };
         });
+
+        // Paket gratis (diagnostik) selalu tampil paling atas, apa pun urutan API.
+        tryouts.sort(function (a, b) {
+          var aGratis = a.harga === 0 ? 0 : 1;
+          var bGratis = b.harga === 0 ? 0 : 1;
+          return aGratis - bGratis || a.id - b.id;
+        });
       }
 
       // ── Phase 2: Tryout dimiliki + riwayat ──

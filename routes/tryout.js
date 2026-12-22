@@ -425,7 +425,7 @@ router.get('/paket', async (req, res) => {
               harga, harga_asli, stripe_color,
               is_baru, is_aktif
        FROM paket_tryout
-       ORDER BY tryout_id ASC`
+       ORDER BY (harga = 0) DESC, tryout_id ASC`
     );
 
     return res.status(200).json({ paket: result.rows });
