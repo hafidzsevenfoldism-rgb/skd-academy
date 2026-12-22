@@ -13,6 +13,14 @@ const akun = {
 
 
 /* ══════════════════════════════
+   PASSING GRADE SKD CPNS 2026
+   KepmenPANRB No. 674 Tahun 2026
+══════════════════════════════ */
+const PG_TWK = 65;
+const PG_TIU = 80;
+const PG_TKP = 166;
+
+/* ══════════════════════════════
    DATA TRYOUT — dimuat dari database
 ══════════════════════════════ */
 let tryouts = [];
@@ -211,11 +219,13 @@ function renderCards(list) {
         <div class="price-wrap">
           ${t.comingSoon
             ? `<div class="price-now">Segera Hadir</div>`
-            : `<div class="price-old">Rp ${t.hargaAsli.toLocaleString('id-ID')}</div>
-               <div class="price-row">
-                 <span class="diskon-badge">${t.hargaAsli > 0 ? Math.round((t.hargaAsli - t.harga) / t.hargaAsli * 100) : 0}% OFF</span>
-                 <div class="price-now">${t.harga === 0 ? 'Gratis' : 'Rp ' + t.harga.toLocaleString('id-ID')}</div>
-               </div>`}
+            : t.harga === 0
+              ? `<div class="price-now">Gratis</div>`
+              : `<div class="price-old">Rp ${t.hargaAsli.toLocaleString('id-ID')}</div>
+                 <div class="price-row">
+                   <span class="diskon-badge">${t.hargaAsli > 0 ? Math.round((t.hargaAsli - t.harga) / t.hargaAsli * 100) : 0}% OFF</span>
+                   <div class="price-now">Rp ${t.harga.toLocaleString('id-ID')}</div>
+                 </div>`}
         </div>
         ${t.comingSoon
           ? `<button class="btn-beli btn-coming-soon" disabled>
@@ -612,24 +622,34 @@ async function lihatNilai(tryoutId) {
   var lolosTkp = hasil.lolos_tkp;
   var lolosSkl = hasil.lolos_skd;
 
+  // Paket diagnostik (soal < 110): skor tampil sebagai estimasi, bukan putusan lulus
+  var paketIni = tryouts.find(function (t) { return t.id === tryoutId; });
+  var paketPenuh = !paketIni || Number(paketIni.soal) >= 110;
+  var estimasiNote = paketPenuh
+    ? ''
+    : '<br><small style="color:var(--muted)">Skor dikonversi ke skala resmi (TWK 150 · TIU 175 · TKP 225) dari ' + paketIni.soal + ' soal — ini estimasi posisi, bukan skor ujian sebenarnya.</small>';
+  var judulLolos = paketPenuh ? '🎉 LOLOS PASSING GRADE SKD!' : '🎉 ESTIMASI LOLOS AMBANG SKD';
+  var judulBelum = paketPenuh ? '❌ BELUM LOLOS PASSING GRADE SKD' : '❌ ESTIMASI BELUM LOLOS AMBANG SKD';
+
   if (lolosSkl) {
     subText =
-      '<strong style="color:#2ECC9A;font-size:1.1rem;">🎉 LOLOS PASSING GRADE SKD!</strong><br>' +
-      'Skor TWK: <strong>' + hasil.skor_twk + '</strong>/150 (Min. 65 ✅)<br>' +
-      'Skor TIU (Konversi): <strong>' + hasil.skor_tiu + '</strong>/175 (Min. 80 ✅)<br>' +
-      'Skor TKP: <strong>' + hasil.skor_tkp + '</strong> (Min. 156 ✅)';
+      '<strong style="color:#2ECC9A;font-size:1.1rem;">' + judulLolos + '</strong><br>' +
+      'Skor TWK: <strong>' + hasil.skor_twk + '</strong>/150 (Min. ' + PG_TWK + ' ✅)<br>' +
+      'Skor TIU (Konversi): <strong>' + hasil.skor_tiu + '</strong>/175 (Min. ' + PG_TIU + ' ✅)<br>' +
+      'Skor TKP: <strong>' + hasil.skor_tkp + '</strong> (Min. ' + PG_TKP + ' ✅)' +
+      estimasiNote;
   } else {
     var alasan = [];
-    if (!lolosTwk) alasan.push('TWK belum mencapai 65');
-    if (!lolosTiu) alasan.push('TIU Konversi belum mencapai 80');
-    if (!lolosTkp) alasan.push('TKP belum mencapai 156');
+    if (!lolosTwk) alasan.push('TWK belum mencapai ' + PG_TWK);
+    if (!lolosTiu) alasan.push('TIU Konversi belum mencapai ' + PG_TIU);
+    if (!lolosTkp) alasan.push('TKP belum mencapai ' + PG_TKP);
 
     subText =
-      '<strong style="color:#FF6B6B;font-size:1.1rem;">❌ BELUM LOLOS PASSING GRADE SKD</strong><br>' +
-      'Skor TWK: <strong>' + hasil.skor_twk + '</strong>/150 (Min. 65 ' + (lolosTwk ? '✅' : '❌') + ')<br>' +
-      'Skor TIU (Konversi): <strong>' + hasil.skor_tiu + '</strong>/175 (Min. 80 ' + (lolosTiu ? '✅' : '❌') + ')<br>' +
-      'Skor TKP: <strong>' + hasil.skor_tkp + '</strong> (Min. 156 ' + (lolosTkp ? '✅' : '❌') + ')<br>' +
-      '<small style="color:var(--muted)">Catatan: ' + alasan.join(', ') + '</small>';
+      '<strong style="color:#FF6B6B;font-size:1.1rem;">' + judulBelum + '</strong><br>' +
+      'Skor TWK: <strong>' + hasil.skor_twk + '</strong>/150 (Min. ' + PG_TWK + ' ' + (lolosTwk ? '✅' : '❌') + ')<br>' +
+      'Skor TIU (Konversi): <strong>' + hasil.skor_tiu + '</strong>/175 (Min. ' + PG_TIU + ' ' + (lolosTiu ? '✅' : '❌') + ')<br>' +
+      'Skor TKP: <strong>' + hasil.skor_tkp + '</strong> (Min. ' + PG_TKP + ' ' + (lolosTkp ? '✅' : '❌') + ')<br>' +
+      '<small style="color:var(--muted)">Catatan: ' + alasan.join(', ') + '</small>' + estimasiNote;
   }
   document.getElementById('hasilSub').innerHTML = subText;
 
@@ -706,6 +726,12 @@ document.getElementById('catFilter').addEventListener('change', filterCards);
 
 document.getElementById('logoutModal').addEventListener('click', function (e) {
   if (e.target === this) hideLogout();
+});
+
+document.getElementById('btnLaporanHome').addEventListener('click', function () {
+  var tryoutId = parseInt(document.getElementById('hasilSkor').dataset.tryoutId);
+  sessionStorage.setItem('skd_tryout_id', tryoutId);
+  window.location.href = 'laporan.html?id=' + encodeURIComponent(tryoutId);
 });
 
 document.getElementById('btnReviewHome').addEventListener('click', function () {

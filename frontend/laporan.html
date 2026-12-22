@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="canonical" href="https://skd-academy.my.id/laporan.html"/>
+  <title>Peta Titik Tajam — Laporan Posisi | SKD Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="laporan.css"/>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="home.html" class="nav-logo">
+      <img src="gambar/gambar1.webp" alt="SKD Academy" style="width:190px;height:100px;object-fit:contain;">
+    </a>
+    <a href="home.html" class="nav-kembali">← Kembali ke Beranda</a>
+  </nav>
+
+  <main class="wrap">
+    <header class="lap-header">
+      <div class="lap-eyebrow">Laporan posisi</div>
+      <h1 class="lap-title" id="lapJudul">Peta Titik Tajam</h1>
+      <p class="lap-sub" id="lapSub">Memuat laporan…</p>
+    </header>
+
+    <!-- 1. POSISI -->
+    <section class="kartu" id="secPosisi">
+      <h2 class="sec-judul">Posisi kamu sekarang</h2>
+      <p class="sec-catatan" id="posisiCatatan"></p>
+      <div class="subtes-grid" id="posisiGrid"></div>
+    </section>
+
+    <!-- 2. PETA -->
+    <section class="kartu" id="secPeta">
+      <h2 class="sec-judul">Peta titik tajam</h2>
+      <p class="sec-catatan">Angka mentah per topik. Status “Temuan” berarti cukup banyak soal untuk dipertanggungjawabkan; “Indikasi” berarti perlu dipastikan lagi.</p>
+      <div id="petaList"></div>
+      <p class="sembunyi" id="petaSembunyi"></p>
+    </section>
+
+    <!-- 3. KECEPATAN -->
+    <section class="kartu" id="secKecepatan">
+      <h2 class="sec-judul">Profil kecepatan</h2>
+      <div id="kecepatanBody"></div>
+    </section>
+
+    <!-- 4. PRIORITAS -->
+    <section class="kartu" id="secPrioritas">
+      <h2 class="sec-judul">Yang perlu kamu pertajam</h2>
+      <p class="sec-catatan">Tiga titik terlemah, masing-masing dengan satu langkah kecil.</p>
+      <div id="prioritasList"></div>
+    </section>
+
+    <!-- 5. RENCANA -->
+    <section class="kartu" id="secRencana">
+      <h2 class="sec-judul">Rencana 14 hari</h2>
+      <div id="rencanaList"></div>
+      <div class="retest" id="retestBox"></div>
+    </section>
+
+    <p class="sumber" id="lapSumber"></p>
+  </main>
+
+  <div class="overlay" id="overlay">
+    <div class="overlay-box" id="overlayBox">Memuat laporan…</div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="laporan.js"></script>
+</body>
+</html>

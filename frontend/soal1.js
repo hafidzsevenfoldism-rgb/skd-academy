@@ -3,6 +3,12 @@
 ════════════════════════════════════════════════ */
 let soalData = [];
 
+/* Passing grade SKD CPNS 2026 — KepmenPANRB No. 674 Tahun 2026.
+   Ubah di sini saja bila ambang berubah di siklus berikutnya. */
+const PG_TWK = 65;
+const PG_TIU = 80;
+const PG_TKP = 166;
+
 async function muatSoal(review) {
   var tryoutId = parseInt(sessionStorage.getItem('skd_tryout_id')) || 1;
   var overlay = document.getElementById('loadingOverlay');
@@ -70,7 +76,8 @@ function muatSoalDariCache() {
 let currentSoal  = 0;
 let jawaban      = [];
 let sudahSelesai = false;
-let sisaWaktu    = 6000; // 100 menit
+let sisaWaktu    = 6000; // 100 menit (default; disesuaikan dari waktu_menit paket)
+let totalDetik   = 6000; // durasi total paket (detik)
 let timerInterval;
 
 /* ══════════════════════════════
@@ -219,7 +226,7 @@ function pilihJawaban(idx, huruf) {
 
   // Simpan ke backend (tidak blocking, gagal tidak apa-apa)
   var tryoutId = parseInt(sessionStorage.getItem('skd_tryout_id')) || 1;
-  apiSimpanJawaban(tryoutId, soalData[idx].id, huruf);
+  apiSimpanJawaban(tryoutId, soalData[idx].id, huruf, sisaWaktu);
 
   // Simpan juga ke localStorage sebagai backup offline
   simpanJawabanLokal();
@@ -400,33 +407,51 @@ function hitungSkorDetail() {
     }
   });
 
-  // Skor TWK & TIU: 5 poin per soal benar
-  const skorTwkAktual = benarTwk * 5;
-  const skorTiuAktual = benarTiu * 5;
-
+  const jumlahTwk = soalData.filter(function (s) { return s.kategori === "TWK"; }).length;
   const jumlahTiu = soalData.filter(function (s) { return s.kategori === "TIU"; }).length;
+  const jumlahTkp = soalData.filter(function (s) { return s.kategori === "TKP"; }).length;
+
+  // Skor mentah: TWK/TIU 5 poin per soal benar; TKP akumulasi poin pilihan
+  const skorTwkMentah = benarTwk * 5;
+  const skorTiuMentah = benarTiu * 5;
+  const skorTkpMentah = skorTkp;
+
+  // Semua subtes diskalakan ke skala resmi: TWK 150, TIU 175, TKP 225.
+  // Paket 110 soal (30/35/45) → angkanya identik dengan skor mentah.
+  // Paket diagnostik 45 soal (12/15/18) → angkanya estimasi posisi.
+  const skorTwkAktual = jumlahTwk > 0
+    ? Math.round((skorTwkMentah / (jumlahTwk * 5)) * 150)
+    : 0;
+  const skorTiuAktual = skorTiuMentah;
   const skorTiuKonversi = jumlahTiu > 0
-    ? Math.round((skorTiuAktual / (jumlahTiu * 5)) * 175)
+    ? Math.round((skorTiuMentah / (jumlahTiu * 5)) * 175)
+    : 0;
+  const skorTkpSkala = jumlahTkp > 0
+    ? Math.round((skorTkpMentah / (jumlahTkp * 5)) * 225)
     : 0;
 
-  // Total skor: TWK + TIU (konversi) + TKP (akumulasi poin langsung)
-  const totalSkor = skorTwkAktual + skorTiuKonversi + skorTkp;
+  const paketPenuh = (jumlahTwk === 30 && jumlahTiu === 35 && jumlahTkp === 45);
+
+  // Total skor: TWK + TIU (konversi) + TKP (skala)
+  const totalSkor = skorTwkAktual + skorTiuKonversi + skorTkpSkala;
 
   console.log('Hitung skor - TWK:', { benar: benarTwk, salah: salahTwk, kosong: kosongTwk, skor: skorTwkAktual });
-  console.log('Hitung skor - TIU:', { benar: benarTiu, salah: salahTiu, kosong: kosongTiu, skor: skorTiuAktual });
-  console.log('Hitung skor - TKP:', { benar: benarTkp, salah: salahTkp, kosong: kosongTkp, skor: skorTkp });
-  console.log('Total skor:', totalSkor);
+  console.log('Hitung skor - TIU:', { benar: benarTiu, salah: salahTiu, kosong: kosongTiu, skor: skorTiuKonversi });
+  console.log('Hitung skor - TKP:', { benar: benarTkp, salah: salahTkp, kosong: kosongTkp, skor: skorTkpSkala, mentah: skorTkpMentah });
+  console.log('Total skor:', totalSkor, '| paketPenuh:', paketPenuh);
 
   // Pengecekan Passing Grade
-  const lolosTwk = (skorTwkAktual >= 65);
-  const lolosTiu = (skorTiuKonversi >= 80);
-  const lolosTkp = (skorTkp >= 156);
+  const lolosTwk = (skorTwkAktual >= PG_TWK);
+  const lolosTiu = (skorTiuKonversi >= PG_TIU);
+  const lolosTkp = (skorTkpSkala >= PG_TKP);
   const lolosSkd = (lolosTwk && lolosTiu && lolosTkp);
 
   return {
-    twk: { benar: benarTwk, salah: salahTwk, kosong: kosongTwk, skor: skorTwkAktual, lolos: lolosTwk },
+    twk: { benar: benarTwk, salah: salahTwk, kosong: kosongTwk, skor: skorTwkAktual, mentah: skorTwkMentah, lolos: lolosTwk },
     tiu: { benar: benarTiu, salah: salahTiu, kosong: kosongTiu, skorAktual: skorTiuAktual, skorKonversi: skorTiuKonversi, lolos: lolosTiu },
-    tkp: { benar: benarTkp, salah: salahTkp, kosong: kosongTkp, skor: skorTkp, lolos: lolosTkp },
+    tkp: { benar: benarTkp, salah: salahTkp, kosong: kosongTkp, skor: skorTkpSkala, mentah: skorTkpMentah, lolos: lolosTkp },
+    jumlah: { twk: jumlahTwk, tiu: jumlahTiu, tkp: jumlahTkp },
+    paketPenuh: paketPenuh,
     totalBenar:  benarTwk + benarTiu + benarTkp,
     totalSalah:  salahTwk + salahTiu + salahTkp,
     totalKosong: kosongTwk + kosongTiu + kosongTkp,
@@ -451,7 +476,7 @@ function tampilkanHasil() {
 
   // Simpan hasil akhir ke database
   var tryoutId    = parseInt(sessionStorage.getItem('skd_tryout_id')) || 1;
-  var durasiDetik = 6000 - sisaWaktu; // 100 menit - sisa waktu
+  var durasiDetik = totalDetik - sisaWaktu; // durasi paket - sisa waktu
   apiKumpulkan(tryoutId, hasil, durasiDetik).then(function () {
     console.log('Hasil berhasil disimpan ke database');
     // Hapus cache jawaban setelah berhasil dikumpulkan
@@ -461,25 +486,32 @@ function tampilkanHasil() {
   });
 
   // Tampilkan keterangan passing grade
+  // Paket diagnostik (soal < 110): skor diskalakan → sebut "estimasi", bukan putusan lulus
+  var estimasiNote = hasil.paketPenuh
+    ? ''
+    : '<br><small style="color:var(--muted)">Skor dikonversi ke skala resmi (TWK 150 · TIU 175 · TKP 225) dari ' + soalData.length + ' soal — ini estimasi posisi, bukan skor ujian sebenarnya.</small>';
+  var judulLolos = hasil.paketPenuh ? '🎉 LOLOS PASSING GRADE SKD!' : '🎉 ESTIMASI LOLOS AMBANG SKD';
+  var judulBelum = hasil.paketPenuh ? '❌ BELUM LOLOS PASSING GRADE SKD' : '❌ ESTIMASI BELUM LOLOS AMBANG SKD';
   var subText = '';
   if (hasil.lolosSkd) {
     subText =
-      '<strong style="color:var(--success);font-size:1.1rem;">🎉 LOLOS PASSING GRADE SKD!</strong><br>' +
-      'Skor TWK: <strong>' + hasil.twk.skor + '</strong>/150 (Min. 65 ✅)<br>' +
-      'Skor TIU (Konversi): <strong>' + hasil.tiu.skorKonversi + '</strong>/175 (Min. 80 ✅)<br>' +
-      'Skor TKP: <strong>' + hasil.tkp.skor + '</strong> (Min. 156 ✅)';
+      '<strong style="color:var(--success);font-size:1.1rem;">' + judulLolos + '</strong><br>' +
+      'Skor TWK: <strong>' + hasil.twk.skor + '</strong>/150 (Min. ' + PG_TWK + ' ✅)<br>' +
+      'Skor TIU (Konversi): <strong>' + hasil.tiu.skorKonversi + '</strong>/175 (Min. ' + PG_TIU + ' ✅)<br>' +
+      'Skor TKP: <strong>' + hasil.tkp.skor + '</strong> (Min. ' + PG_TKP + ' ✅)' +
+      estimasiNote;
   } else {
     var alasan = [];
-    if (!hasil.twk.lolos) alasan.push('TWK belum mencapai 65');
-    if (!hasil.tiu.lolos) alasan.push('TIU Konversi belum mencapai 80');
-    if (!hasil.tkp.lolos) alasan.push('TKP belum mencapai 156');
+    if (!hasil.twk.lolos) alasan.push('TWK belum mencapai ' + PG_TWK);
+    if (!hasil.tiu.lolos) alasan.push('TIU Konversi belum mencapai ' + PG_TIU);
+    if (!hasil.tkp.lolos) alasan.push('TKP belum mencapai ' + PG_TKP);
 
     subText =
-      '<strong style="color:var(--danger);font-size:1.1rem;">❌ BELUM LOLOS PASSING GRADE SKD</strong><br>' +
-      'Skor TWK: <strong>' + hasil.twk.skor + '</strong>/150 (Min. 65 ' + (hasil.twk.lolos ? '✅' : '❌') + ')<br>' +
-      'Skor TIU (Konversi): <strong>' + hasil.tiu.skorKonversi + '</strong>/175 (Min. 80 ' + (hasil.tiu.lolos ? '✅' : '❌') + ')<br>' +
-      'Skor TKP: <strong>' + hasil.tkp.skor + '</strong> (Min. 156 ' + (hasil.tkp.lolos ? '✅' : '❌') + ')<br>' +
-      '<small style="color:var(--muted)">Catatan: ' + alasan.join(', ') + '</small>';
+      '<strong style="color:var(--danger);font-size:1.1rem;">' + judulBelum + '</strong><br>' +
+      'Skor TWK: <strong>' + hasil.twk.skor + '</strong>/150 (Min. ' + PG_TWK + ' ' + (hasil.twk.lolos ? '✅' : '❌') + ')<br>' +
+      'Skor TIU (Konversi): <strong>' + hasil.tiu.skorKonversi + '</strong>/175 (Min. ' + PG_TIU + ' ' + (hasil.tiu.lolos ? '✅' : '❌') + ')<br>' +
+      'Skor TKP: <strong>' + hasil.tkp.skor + '</strong> (Min. ' + PG_TKP + ' ' + (hasil.tkp.lolos ? '✅' : '❌') + ')<br>' +
+      '<small style="color:var(--muted)">Catatan: ' + alasan.join(', ') + '</small>' + estimasiNote;
   }
   document.getElementById('hasilSub').innerHTML = subText;
 
@@ -584,23 +616,36 @@ document.addEventListener("DOMContentLoaded", async function() {
   } else {
     // Inisialisasi Soal & Timer Pertama
     muatJawaban().then(function () {
-    var tryoutId = parseInt(sessionStorage.getItem('skd_tryout_id')) || 1;
-    // Ambil sisa waktu dari database
-    return apiGetWaktu(tryoutId).then(function (waktu) {
-      if (waktu !== null && waktu !== undefined) {
-        sisaWaktu = waktu;
-      }
-    }).catch(function () {
-      // Gagal ambil dari server — fallback ke localStorage
-      var cached = localStorage.getItem('skd_waktu_' + tryoutId);
-      if (cached !== null) {
-        sisaWaktu = parseInt(cached);
-      }
+      var tryoutId = parseInt(sessionStorage.getItem('skd_tryout_id')) || 1;
+
+      // Durasi total diambil dari waktu_menit paket (mis. Paket 8: 40 menit).
+      // Bila data paket gagal dimuat, dipakai default 100 menit.
+      return apiGetPaket().then(function (paket) {
+        var p = paket.find(function (x) { return Number(x.tryout_id) === tryoutId; });
+        if (p && Number(p.waktu_menit) > 0) {
+          totalDetik = Number(p.waktu_menit) * 60;
+        }
+        sisaWaktu = totalDetik;
+      }).catch(function () {
+        sisaWaktu = totalDetik;
+      }).then(function () {
+        // Ambil sisa waktu dari database (melanjutkan sesi sebelumnya)
+        return apiGetWaktu(tryoutId).then(function (waktu) {
+          if (waktu !== null && waktu !== undefined) {
+            sisaWaktu = Math.min(Number(waktu), totalDetik);
+          }
+        }).catch(function () {
+          // Gagal ambil dari server — fallback ke localStorage
+          var cached = localStorage.getItem('skd_waktu_' + tryoutId);
+          if (cached !== null) {
+            sisaWaktu = Math.min(parseInt(cached), totalDetik);
+          }
+        });
+      });
+    }).then(function () {
+      renderSoal(0);
+      startTimer();
     });
-  }).then(function () {
-    renderSoal(0);
-    startTimer();
-  });
   }
 
 });

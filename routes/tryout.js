@@ -1,6 +1,7 @@
  const express = require('express');
 const pool    = require('../config/db');
 const auth    = require('../middleware/auth');
+const { hitungLaporan } = require('../services/laporan');
 
 const router = express.Router();
 
@@ -111,7 +112,7 @@ router.get('/dimiliki', auth, async (req, res) => {
    Header: Authorization: Bearer <token>
 ══════════════════════════════════════════════ */
 router.post('/simpan-jawaban', auth, async (req, res) => {
-  const { tryout_id, soal_id, jawaban } = req.body;
+  const { tryout_id, soal_id, jawaban, sisa_waktu } = req.body;
   const user_id = req.user.id;
 
   if (!tryout_id || !soal_id) {
@@ -121,12 +122,13 @@ router.post('/simpan-jawaban', auth, async (req, res) => {
   try {
     /* ─── UPSERT: update jika ada, insert jika belum ─── */
     const result = await pool.query(
-      `INSERT INTO jawaban_peserta (user_id, tryout_id, soal_id, jawaban, updated_at)
-       VALUES ($1, $2, $3, $4, NOW())
+      `INSERT INTO jawaban_peserta (user_id, tryout_id, soal_id, jawaban, sisa_waktu, updated_at)
+       VALUES ($1, $2, $3, $4, $5, NOW())
        ON CONFLICT (user_id, tryout_id, soal_id)
-       DO UPDATE SET jawaban = $4, updated_at = NOW()
+       DO UPDATE SET jawaban = $4, sisa_waktu = $5, updated_at = NOW()
        RETURNING *`,
-      [user_id, tryout_id, soal_id, jawaban || null]
+      [user_id, tryout_id, soal_id, jawaban || null,
+       Number.isFinite(sisa_waktu) ? sisa_waktu : null]
     );
 
     return res.status(200).json({
@@ -431,6 +433,70 @@ router.get('/paket', async (req, res) => {
   } catch (err) {
     console.error('Get paket error:', err.message);
     return res.status(500).json({ error: 'Gagal mengambil paket tryout.' });
+  }
+});
+
+/* ══════════════════════════════════════════════
+   GET /api/tryout/laporan/:tryout_id
+   Laporan "Peta Titik Tajam" — hasil diagnostik per topik.
+   Header: Authorization: Bearer <token>
+══════════════════════════════════════════════ */
+router.get('/laporan/:tryout_id', auth, async (req, res) => {
+  const { tryout_id } = req.params;
+  const user_id = req.user.id;
+
+  try {
+    /* ─── Paket ─── */
+    const paket = await pool.query(
+      'SELECT tryout_id, nama_paket, jumlah_soal, waktu_menit FROM paket_tryout WHERE tryout_id = $1',
+      [tryout_id]
+    );
+    if (paket.rows.length === 0) {
+      return res.status(404).json({ error: 'Paket tryout tidak ditemukan.' });
+    }
+
+    /* ─── Hanya pemilik tryout ─── */
+    const milik = await pool.query(
+      'SELECT id FROM tryout_dibeli WHERE user_id = $1 AND tryout_id = $2',
+      [user_id, tryout_id]
+    );
+    if (milik.rows.length === 0) {
+      return res.status(403).json({ error: 'Try out ini belum kamu klaim.' });
+    }
+
+    /* ─── Data jawaban (jawaban_peserta.soal_id = nomor_soal) ─── */
+    const soal = await pool.query(
+      `SELECT nomor_soal, kategori, topik, kunci
+       FROM soal WHERE tryout_id = $1 ORDER BY nomor_soal ASC`,
+      [tryout_id]
+    );
+    const pilihan = await pool.query(
+      `SELECT s.nomor_soal, p.huruf, p.poin
+       FROM pilihan_jawaban p
+       JOIN soal s ON s.id = p.soal_id
+       WHERE s.tryout_id = $1`,
+      [tryout_id]
+    );
+    const jawaban = await pool.query(
+      `SELECT soal_id, jawaban, sisa_waktu, updated_at
+       FROM jawaban_peserta
+       WHERE user_id = $1 AND tryout_id = $2`,
+      [user_id, tryout_id]
+    );
+
+    const laporan = hitungLaporan({
+      paket:   paket.rows[0],
+      soal:    soal.rows,
+      pilihan: pilihan.rows,
+      jawaban: jawaban.rows,
+    });
+    laporan.topik_tersedia = soal.rows.some((s) => !!s.topik);
+
+    return res.status(200).json({ laporan });
+
+  } catch (err) {
+    console.error('Laporan error:', err.message);
+    return res.status(500).json({ error: 'Gagal mengambil laporan.' });
   }
 });
 

@@ -150,6 +150,27 @@ ON CONFLICT (tryout_id) DO UPDATE SET
     `);
     console.log('  Seed Paket 7');
 
+    /* Seed: Paket 8 — Tes Posisi Awal SKD (gratis, 45 soal diagnostik) */
+    await client.query(`
+      INSERT INTO paket_tryout
+        (tryout_id, nama_paket, deskripsi, jumlah_soal, waktu_menit,
+         harga, harga_asli, stripe_color, is_baru, is_aktif)
+      VALUES
+         (8, 'Tes Posisi Awal SKD',
+         'Diagnostik 45 soal (TWK, TIU, TKP) untuk memetakan posisi dan titik lemah sebelum belajar.',
+         45, 40, 0, 0, '#0EA5E9', true, true)
+      ON CONFLICT (tryout_id) DO UPDATE SET
+        nama_paket   = EXCLUDED.nama_paket,
+        jumlah_soal  = EXCLUDED.jumlah_soal,
+        waktu_menit  = EXCLUDED.waktu_menit,
+        harga        = EXCLUDED.harga,
+        harga_asli   = EXCLUDED.harga_asli,
+        deskripsi    = EXCLUDED.deskripsi,
+        stripe_color = EXCLUDED.stripe_color,
+        is_aktif     = EXCLUDED.is_aktif;
+    `);
+    console.log('  Seed Paket 8');
+
     /* TABEL 3: TRYOUT DIMILIKI USER */
     await client.query(`
       CREATE TABLE IF NOT EXISTS tryout_dibeli (
@@ -219,6 +240,7 @@ ON CONFLICT (tryout_id) DO UPDATE SET
         tryout_id   INTEGER      NOT NULL REFERENCES paket_tryout(tryout_id) ON DELETE CASCADE,
         nomor_soal  INTEGER      NOT NULL,
         kategori    VARCHAR(10)  NOT NULL CHECK (kategori IN ('TWK', 'TIU', 'TKP')),
+        topik       VARCHAR(60),
         teks        TEXT         NOT NULL,
         kunci       VARCHAR(1)   NOT NULL,
         UNIQUE (tryout_id, nomor_soal)

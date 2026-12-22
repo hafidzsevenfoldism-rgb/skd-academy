@@ -31,6 +31,16 @@ function apiGetSoal(tryoutId, review) {
   return apiRequest(endpoint);
 }
 
+async function apiGetLaporan(tryout_id) {
+  var data = await apiRequest('/api/tryout/laporan/' + tryout_id);
+  return data.laporan;
+}
+
+async function apiGetPaket() {
+  var data = await apiRequest('/api/tryout/paket');
+  return (data && data.paket) ? data.paket : [];
+}
+
 
 /* ══════════════════════════════
    HELPER: Fetch ke backend
@@ -127,9 +137,9 @@ async function apiGetDimiliki() {
   return data.tryout;
 }
 
-async function apiSimpanJawaban(tryout_id, soal_id, jawaban) {
+async function apiSimpanJawaban(tryout_id, soal_id, jawaban, sisa_waktu) {
   try {
-    await apiRequest('/api/tryout/simpan-jawaban', 'POST', { tryout_id, soal_id, jawaban });
+    await apiRequest('/api/tryout/simpan-jawaban', 'POST', { tryout_id, soal_id, jawaban, sisa_waktu });
   } catch (err) {
     console.warn('Auto-save gagal:', err.message);
   }
